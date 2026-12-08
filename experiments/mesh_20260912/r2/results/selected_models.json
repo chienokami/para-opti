@@ -1,0 +1,54 @@
+{
+  "inverse": {
+    "validation_nrmse": 0.19968214061572703,
+    "external_nrmse": 0.20249927520013025,
+    "training_seconds": 0.7101938000005248,
+    "best_epoch": 80,
+    "observation_parameters": [
+      -11.103158950805664,
+      -13.368011474609375,
+      -12.969308853149414,
+      -9.170417785644531,
+      -14.129002571105957,
+      -15.144575119018555,
+      -16.032379150390625,
+      0.39027389883995056,
+      0.15552100539207458,
+      0.1327275186777115,
+      0.34689053893089294,
+      0.3693370521068573,
+      0.05211590602993965,
+      0.03139245882630348
+    ],
+    "key": "inverse_MLP_n256_s37_tuned",
+    "direction": "inverse",
+    "architecture": "MLP",
+    "sample_count": 256,
+    "seed": 37,
+    "tag": "tuned",
+    "config": {
+      "width": 96,
+      "depth": 2,
+      "dropout": 0.05,
+      "learning_rate": 0.0008641947816170382,
+      "weight_decay": 0.00023220272069843047,
+      "activation": "SiLU"
+    },
+    "hpo": false
+  },
+  "forward": {
+    "validation_nrmse": 0.15849887065286197,
+    "external_nrmse": 0.16212848862031234,
+    "training_seconds": 181.80947350000042,
+    "best_epoch": 690,
+    "external_physical_nrmse": 0.11818312068155408,
+    "key": "forward_Transformer_n256_s11_baseline",
+    "direction": "forward",
+    "architecture": "Transformer",
+    "sample_count": 256,
+    "seed": 11,
+    "tag": "baseline",
+    "config": {},
+    "hpo": false
+  }
+}

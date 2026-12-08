@@ -1,0 +1,14 @@
+{
+  "validation_nrmse": 0.4754462651401373,
+  "external_nrmse": 0.4736160820459624,
+  "training_seconds": 0.004734000000098604,
+  "external_physical_nrmse": 0.31391890168138664,
+  "key": "forward_Ridge_n64_s11_baseline",
+  "direction": "forward",
+  "architecture": "Ridge",
+  "sample_count": 64,
+  "seed": 11,
+  "tag": "baseline",
+  "config": {},
+  "hpo": false
+}

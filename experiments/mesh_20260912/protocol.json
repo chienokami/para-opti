@@ -1,0 +1,17 @@
+{
+  "geometry": "same 9568 parent cells; all child cells inherit parent lithology",
+  "levels": [
+    1,
+    2,
+    3
+  ],
+  "selection_criteria": {
+    "pressure_fullscale_rmse_max": 0.02,
+    "log_velocity_rmse_max": 0.1
+  },
+  "selection_rule": "smallest refined mesh (r>=2) satisfying both fixed-coordinate error criteria against the finest tested grid across all three hydraulic scenarios",
+  "method_difference_used_for_mesh_selection": false,
+  "reference_status": "finest tested mesh is a numerical reference, not exact truth",
+  "true_ogs_cost": "count actual completed solver calls, cache hits excluded",
+  "literature": "https://ogstools.opengeosys.org/0.8.0/auto_examples/howto_postprocessing/plot_convergence_study_steady_state_diffusion.html"
+}

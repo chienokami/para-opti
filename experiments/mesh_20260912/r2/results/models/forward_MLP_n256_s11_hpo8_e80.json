@@ -1,0 +1,22 @@
+{
+  "validation_nrmse": 0.4233268289543213,
+  "external_nrmse": 0.4233268289543213,
+  "training_seconds": 0.3448486999996021,
+  "best_epoch": 80,
+  "external_physical_nrmse": 0.3031349631183442,
+  "key": "forward_MLP_n256_s11_hpo8_e80",
+  "direction": "forward",
+  "architecture": "MLP",
+  "sample_count": 256,
+  "seed": 11,
+  "tag": "hpo8_e80",
+  "config": {
+    "width": 96,
+    "depth": 2,
+    "dropout": 0.05,
+    "learning_rate": 0.0008641947816170382,
+    "weight_decay": 0.00023220272069843047,
+    "activation": "SiLU"
+  },
+  "hpo": true
+}

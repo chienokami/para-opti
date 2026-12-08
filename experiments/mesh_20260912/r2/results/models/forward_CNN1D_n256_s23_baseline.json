@@ -1,0 +1,15 @@
+{
+  "validation_nrmse": 0.27368628212540863,
+  "external_nrmse": 0.24561387641773572,
+  "training_seconds": 18.618706100000054,
+  "best_epoch": 675,
+  "external_physical_nrmse": 0.17111256733585337,
+  "key": "forward_CNN1D_n256_s23_baseline",
+  "direction": "forward",
+  "architecture": "CNN1D",
+  "sample_count": 256,
+  "seed": 23,
+  "tag": "baseline",
+  "config": {},
+  "hpo": false
+}

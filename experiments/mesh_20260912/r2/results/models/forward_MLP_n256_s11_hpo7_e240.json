@@ -1,0 +1,22 @@
+{
+  "validation_nrmse": 0.25736922886827157,
+  "external_nrmse": 0.25736922886827157,
+  "training_seconds": 1.4806848000007449,
+  "best_epoch": 218,
+  "external_physical_nrmse": 0.19414770388075425,
+  "key": "forward_MLP_n256_s11_hpo7_e240",
+  "direction": "forward",
+  "architecture": "MLP",
+  "sample_count": 256,
+  "seed": 11,
+  "tag": "hpo7_e240",
+  "config": {
+    "width": 128,
+    "depth": 3,
+    "dropout": 0.05,
+    "learning_rate": 0.0027513746508458004,
+    "weight_decay": 7.753925941475373e-05,
+    "activation": "SiLU"
+  },
+  "hpo": true
+}

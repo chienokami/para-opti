@@ -1,0 +1,22 @@
+{
+  "validation_nrmse": 0.4551423165091912,
+  "external_nrmse": 0.4551423165091912,
+  "training_seconds": 0.42665840000063326,
+  "best_epoch": 80,
+  "external_physical_nrmse": 0.324879878724078,
+  "key": "forward_MLP_n256_s11_hpo2_e80",
+  "direction": "forward",
+  "architecture": "MLP",
+  "sample_count": 256,
+  "seed": 11,
+  "tag": "hpo2_e80",
+  "config": {
+    "width": 96,
+    "depth": 3,
+    "dropout": 0.1,
+    "learning_rate": 0.0006023032394790915,
+    "weight_decay": 0.000193931147740504,
+    "activation": "GELU"
+  },
+  "hpo": true
+}

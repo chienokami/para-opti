@@ -1,0 +1,15 @@
+{
+  "validation_nrmse": 0.18954420996462118,
+  "external_nrmse": 0.1571562867034273,
+  "training_seconds": 183.22169089999989,
+  "best_epoch": 680,
+  "external_physical_nrmse": 0.12687332927905046,
+  "key": "forward_Transformer_n256_s23_baseline",
+  "direction": "forward",
+  "architecture": "Transformer",
+  "sample_count": 256,
+  "seed": 23,
+  "tag": "baseline",
+  "config": {},
+  "hpo": false
+}

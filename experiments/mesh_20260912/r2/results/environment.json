@@ -1,0 +1,13 @@
+{
+  "python": "3.13.2",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "packages": {
+    "numpy": "2.3.2",
+    "scipy": "1.16.2",
+    "torch": "2.13.0",
+    "ogstools": "0.8.1",
+    "ogs": "6.5.8",
+    "pyvista": "0.48.4"
+  },
+  "cpu": "AMD Ryzen 7 5800H"
+}

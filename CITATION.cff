@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this software when using the benchmark."
+title: "Para-Opti: surrogate-assisted groundwater parameter inversion"
+type: software
+version: 0.1.0
+repository-code: "https://github.com/chienokami/para-opti"
+date-released: 2026-12-08
+authors:
+  - name: "Para-Opti contributors"
+license: MIT
+keywords:
+  - groundwater
+  - inverse modelling
+  - OpenGeoSys
+  - surrogate models

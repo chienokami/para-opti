@@ -1,0 +1,15 @@
+{
+  "validation_nrmse": 0.4233511115644577,
+  "external_nrmse": 0.3901315479683297,
+  "training_seconds": 2.569472300000598,
+  "best_epoch": 268,
+  "external_physical_nrmse": 0.2463064477974296,
+  "key": "forward_MLP_n128_s37_baseline",
+  "direction": "forward",
+  "architecture": "MLP",
+  "sample_count": 128,
+  "seed": 37,
+  "tag": "baseline",
+  "config": {},
+  "hpo": false
+}

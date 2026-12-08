@@ -1,0 +1,9 @@
+{
+  "network_median_seconds": 0.0022158499996294267,
+  "serial_ogs_median_seconds": 24.91825259999996,
+  "evaluation_ratio": 11245.460028506996,
+  "network_repeats": 300,
+  "ogs_cases": 3,
+  "ogs_source": "previous serial mesh-screen solver measurements on the identical three parameter vectors",
+  "interpretation": "response-evaluation ratio only; not total inversion speedup"
+}

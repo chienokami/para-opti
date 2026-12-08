@@ -1,0 +1,22 @@
+{
+  "validation_nrmse": 0.220924464526535,
+  "external_nrmse": 0.220924464526535,
+  "training_seconds": 2.1604603000005227,
+  "best_epoch": 676,
+  "external_physical_nrmse": 0.1675050267298401,
+  "key": "forward_MLP_n256_s11_hpo3_e700",
+  "direction": "forward",
+  "architecture": "MLP",
+  "sample_count": 256,
+  "seed": 11,
+  "tag": "hpo3_e700",
+  "config": {
+    "width": 64,
+    "depth": 2,
+    "dropout": 0.05,
+    "learning_rate": 0.002764294737054281,
+    "weight_decay": 5.8413560556626475e-06,
+    "activation": "SiLU"
+  },
+  "hpo": true
+}

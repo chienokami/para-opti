@@ -1,0 +1,22 @@
+{
+  "validation_nrmse": 0.220924464526535,
+  "external_nrmse": 0.22026912344369828,
+  "training_seconds": 1.598337000000356,
+  "best_epoch": 676,
+  "external_physical_nrmse": 0.15206002693228488,
+  "key": "forward_MLP_n256_s11_tuned",
+  "direction": "forward",
+  "architecture": "MLP",
+  "sample_count": 256,
+  "seed": 11,
+  "tag": "tuned",
+  "config": {
+    "width": 64,
+    "depth": 2,
+    "dropout": 0.05,
+    "learning_rate": 0.002764294737054281,
+    "weight_decay": 5.8413560556626475e-06,
+    "activation": "SiLU"
+  },
+  "hpo": false
+}

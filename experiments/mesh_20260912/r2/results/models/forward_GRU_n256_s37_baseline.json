@@ -1,0 +1,15 @@
+{
+  "validation_nrmse": 0.28245879247641614,
+  "external_nrmse": 0.2507582932501969,
+  "training_seconds": 48.15036880000025,
+  "best_epoch": 582,
+  "external_physical_nrmse": 0.17548240367414458,
+  "key": "forward_GRU_n256_s37_baseline",
+  "direction": "forward",
+  "architecture": "GRU",
+  "sample_count": 256,
+  "seed": 37,
+  "tag": "baseline",
+  "config": {},
+  "hpo": false
+}
