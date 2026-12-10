@@ -1,0 +1,32 @@
+{
+  "level": 3,
+  "elements": 258336,
+  "nodes": 271600,
+  "dx_m": 7.6394782608695095,
+  "dy_m": 7.542666666660807,
+  "dz_min_m": 0.5631249999999852,
+  "dz_max_m": 0.949590788318659,
+  "dz_median_m": 0.8913508437765074,
+  "material_cells": {
+    "人工填土": 2295,
+    "火山角砾岩": 13041,
+    "火山集块岩": 224532,
+    "碎石": 81,
+    "粉砂": 13689,
+    "英安质含砾晶玻屑熔结凝灰岩": 4050,
+    "辉绿岩脉": 648
+  },
+  "material_volumes_m3": {
+    "人工填土": 118819.49732241406,
+    "火山角砾岩": 696211.4576333383,
+    "火山集块岩": 11131334.035574265,
+    "碎石": 4027.1336790769037,
+    "粉砂": 615477.1033199995,
+    "英安质含砾晶玻屑熔结凝灰岩": 218623.1786593487,
+    "辉绿岩脉": 34292.56932434729
+  },
+  "mesh_sha256": "d6569a08c766f489148630a68ee9a2a473c8dff9254c3f1bc7e6cc76fc779a12",
+  "geometry_rule": "trilinear subdivision of fixed RBF parent cells; parent MaterialIDs retained",
+  "sampling": "linear interpolation at invariant physical coordinates",
+  "volume_method": "exact integration of bilinear top/bottom height over rectangular XY footprint"
+}

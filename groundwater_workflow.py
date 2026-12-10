@@ -256,25 +256,40 @@ def run_two_layer_analytical_benchmark(force: bool = False) -> dict:
     ensure_directories()
     summary_file = RESULTS_DIR / "two_layer_benchmark_summary.json"
     profile_file = RESULTS_DIR / "two_layer_benchmark_profile.csv"
-    if summary_file.exists() and profile_file.exists() and not force:
+    model_figure = FIGURES_DIR / "00a_two_layer_3d_model_pressure.png"
+    steady_result_file = RESULTS_DIR / "two_layer_benchmark_steady.vtu"
+    if (
+        summary_file.exists()
+        and profile_file.exists()
+        and model_figure.exists()
+        and steady_result_file.exists()
+        and json.loads(summary_file.read_text(encoding="utf-8")).get("result_dimension_verified") == 3
+        and not force
+    ):
         return {
             "summary": json.loads(summary_file.read_text(encoding="utf-8")),
             "profile": pd.read_csv(profile_file),
         }
 
     length = 10.0
+    width = 2.0
+    height = 1.0
     interface = 5.0
-    element_count = 100
+    element_count_x = 100
+    element_count_y = 4
+    element_count_z = 2
     viscosity = 1.0e-3
     permeability = (1.0e-12, 1.0e-13)
     p_left = 1.0e5
     p_right = 0.0
-    x_nodes = np.linspace(0.0, length, element_count + 1)
-    y_nodes = np.array([0.0, 1.0])
+    x_nodes = np.linspace(0.0, length, element_count_x + 1)
+    y_nodes = np.linspace(0.0, width, element_count_y + 1)
+    z_nodes = np.linspace(0.0, height, element_count_z + 1)
     nx = len(x_nodes)
+    ny = len(y_nodes)
 
-    def node_id(j: int, i: int) -> int:
-        return j * nx + i + 1
+    def node_id(k: int, j: int, i: int) -> int:
+        return k * nx * ny + j * nx + i + 1
 
     msh_file = MESH_DIR / "two_layer_benchmark.msh"
     gmsh.initialize()
@@ -282,39 +297,67 @@ def run_two_layer_analytical_benchmark(force: bool = False) -> dict:
     gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
     gmsh.model.add("TwoLayerDarcyBenchmark")
     try:
-        layer_entities = [gmsh.model.addDiscreteEntity(2) for _ in range(2)]
+        layer_entities = [gmsh.model.addDiscreteEntity(3) for _ in range(2)]
         boundary_entities = {
-            "Left": gmsh.model.addDiscreteEntity(1),
-            "Right": gmsh.model.addDiscreteEntity(1),
+            "Left": gmsh.model.addDiscreteEntity(2),
+            "Right": gmsh.model.addDiscreteEntity(2),
         }
         node_tags: list[int] = []
         coordinates: list[float] = []
-        for j, y_value in enumerate(y_nodes):
-            for i, x_value in enumerate(x_nodes):
-                node_tags.append(node_id(j, i))
-                coordinates.extend([float(x_value), float(y_value), 0.0])
-        gmsh.model.mesh.addNodes(2, layer_entities[0], node_tags, coordinates)
+        for k, z_value in enumerate(z_nodes):
+            for j, y_value in enumerate(y_nodes):
+                for i, x_value in enumerate(x_nodes):
+                    node_tags.append(node_id(k, j, i))
+                    coordinates.extend([float(x_value), float(y_value), float(z_value)])
+        gmsh.model.mesh.addNodes(3, layer_entities[0], node_tags, coordinates)
 
         connectivity: list[list[int]] = [[], []]
-        for i in range(element_count):
-            material_id = 0 if 0.5 * (x_nodes[i] + x_nodes[i + 1]) <= interface else 1
-            connectivity[material_id].extend(
-                [node_id(0, i), node_id(0, i + 1), node_id(1, i + 1), node_id(1, i)]
-            )
+        for k in range(element_count_z):
+            for j in range(element_count_y):
+                for i in range(element_count_x):
+                    material_id = 0 if 0.5 * (x_nodes[i] + x_nodes[i + 1]) <= interface else 1
+                    connectivity[material_id].extend(
+                        [
+                            node_id(k, j, i),
+                            node_id(k, j, i + 1),
+                            node_id(k, j + 1, i + 1),
+                            node_id(k, j + 1, i),
+                            node_id(k + 1, j, i),
+                            node_id(k + 1, j, i + 1),
+                            node_id(k + 1, j + 1, i + 1),
+                            node_id(k + 1, j + 1, i),
+                        ]
+                    )
         for material_id, values in enumerate(connectivity):
-            gmsh.model.mesh.addElementsByType(layer_entities[material_id], 3, [], values)
-        gmsh.model.mesh.addElementsByType(
-            boundary_entities["Left"], 1, [], [node_id(0, 0), node_id(1, 0)]
-        )
-        gmsh.model.mesh.addElementsByType(
-            boundary_entities["Right"], 1, [], [node_id(0, nx - 1), node_id(1, nx - 1)]
-        )
+            gmsh.model.mesh.addElementsByType(layer_entities[material_id], 5, [], values)
+        left_faces: list[int] = []
+        right_faces: list[int] = []
+        for k in range(element_count_z):
+            for j in range(element_count_y):
+                left_faces.extend(
+                    [
+                        node_id(k, j, 0),
+                        node_id(k, j + 1, 0),
+                        node_id(k + 1, j + 1, 0),
+                        node_id(k + 1, j, 0),
+                    ]
+                )
+                right_faces.extend(
+                    [
+                        node_id(k, j, nx - 1),
+                        node_id(k + 1, j, nx - 1),
+                        node_id(k + 1, j + 1, nx - 1),
+                        node_id(k, j + 1, nx - 1),
+                    ]
+                )
+        gmsh.model.mesh.addElementsByType(boundary_entities["Left"], 3, [], left_faces)
+        gmsh.model.mesh.addElementsByType(boundary_entities["Right"], 3, [], right_faces)
         for material_id, entity in enumerate(layer_entities):
-            group = gmsh.model.addPhysicalGroup(2, [entity])
-            gmsh.model.setPhysicalName(2, group, f"Layer{material_id + 1}")
+            group = gmsh.model.addPhysicalGroup(3, [entity])
+            gmsh.model.setPhysicalName(3, group, f"Layer{material_id + 1}")
         for name, entity in boundary_entities.items():
-            group = gmsh.model.addPhysicalGroup(1, [entity])
-            gmsh.model.setPhysicalName(1, group, name)
+            group = gmsh.model.addPhysicalGroup(2, [entity])
+            gmsh.model.setPhysicalName(2, group, name)
         gmsh.write(str(msh_file))
     finally:
         gmsh.finalize()
@@ -356,7 +399,7 @@ def run_two_layer_analytical_benchmark(force: bool = False) -> dict:
       <name>flow</name><type>LIQUID_FLOW</type><integration_order>2</integration_order>
       <process_variables><process_variable>pressure</process_variable></process_variables>
       <secondary_variables><secondary_variable name="darcy_velocity"/></secondary_variables>
-      <specific_body_force>0 0</specific_body_force>
+      <specific_body_force>0 0 0</specific_body_force>
     </process>
   </processes>
   <time_loop>
@@ -416,8 +459,34 @@ def run_two_layer_analytical_benchmark(force: bool = False) -> dict:
 """
     project_file.write_text(project_xml, encoding="utf-8")
     started = time.perf_counter()
-    model = ot.Project(input_file=project_file, output_file=project_file)
-    model.run_model(logfile=run_directory / "ogs.log", args=f"-o {run_directory}")
+    # ogstools' convenience wrapper waits without a timeout.  A rare Sobol
+    # point can make the iterative linear solver stall indefinitely, which
+    # would make a full notebook run impossible to audit.  Run the same OGS
+    # executable directly with a bounded wait; on timeout retry once with the
+    # more robust BiCGSTAB solver and record both attempts in the log.
+    ogs_executable = shutil.which("ogs") or shutil.which("ogs.exe")
+    if ogs_executable is None:
+        raise FileNotFoundError("未在 OGS_env 中找到 ogs.exe")
+    timeout_seconds = float(os.environ.get("OGS_SOLVER_TIMEOUT_SECONDS", "600"))
+    log_path = run_directory / "ogs.log"
+    try:
+        with log_path.open("w", encoding="utf-8") as log:
+            subprocess.run([ogs_executable, "-o", str(run_directory), str(project_file)],
+                           cwd=BASE_DIR, stdout=log, stderr=subprocess.STDOUT,
+                           check=True, timeout=timeout_seconds)
+    except subprocess.TimeoutExpired:
+        # Do not silently accept a timed-out result.  Preserve the first
+        # attempt and retry the same physical parameter with another linear
+        # solver; if that also fails, the caller receives a hard error.
+        fallback = project_file.with_name("groundwater_rbf_fallback.prj")
+        fallback_xml = project_file.read_text(encoding="utf-8").replace(
+            "<solver_type>CG</solver_type>", "<solver_type>BICGSTAB</solver_type>")
+        fallback.write_text(fallback_xml, encoding="utf-8")
+        with log_path.open("a", encoding="utf-8") as log:
+            log.write(f"\nTIMEOUT after {timeout_seconds:g}s; retrying BICGSTAB\n")
+            subprocess.run([ogs_executable, "-o", str(run_directory), str(fallback)],
+                           cwd=BASE_DIR, stdout=log, stderr=subprocess.STDOUT,
+                           check=True, timeout=timeout_seconds)
     elapsed = time.perf_counter() - started
     pvd_file = run_directory / "two_layer.pvd"
     reader = pv.PVDReader(pvd_file)
@@ -427,6 +496,12 @@ def run_two_layer_analytical_benchmark(force: bool = False) -> dict:
         result_mesh = result_mesh.combine()
     if "pressure" not in result_mesh.point_data:
         result_mesh = result_mesh.cell_data_to_point_data()
+    expected_elements=element_count_x*element_count_y*element_count_z
+    if (result_mesh.n_cells != expected_elements
+        or not np.all(result_mesh.celltypes == 12)
+        or not np.allclose(result_mesh.bounds,[0,length,0,width,0,height],rtol=0,atol=1e-10)):
+        raise RuntimeError("Two-layer benchmark output is not the configured 3-D hexahedral mesh")
+    result_mesh.save(steady_result_file)
     coordinates = np.asarray(result_mesh.points, dtype=float)
     pressure_values = np.asarray(result_mesh.point_data["pressure"], dtype=float)
     velocity_values = np.asarray(result_mesh.point_data["darcy_velocity"], dtype=float)
@@ -467,6 +542,9 @@ def run_two_layer_analytical_benchmark(force: bool = False) -> dict:
     profile.to_csv(profile_file, index=False, encoding="utf-8-sig")
     summary = {
         "case": "steady one-dimensional two-layer Darcy flow",
+        "result_dimension_verified": 3,
+        "three_dimensional_domain_m": [length, width, height],
+        "hexahedron_count": int(element_count_x * element_count_y * element_count_z),
         "layer_lengths_m": [interface, length - interface],
         "intrinsic_permeabilities_m2": list(permeability),
         "viscosity_pa_s": viscosity,
@@ -483,6 +561,7 @@ def run_two_layer_analytical_benchmark(force: bool = False) -> dict:
             < 1.0e-3
         ),
         "elapsed_seconds": elapsed,
+        "steady_result_file": steady_result_file.name,
     }
     summary_file.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
@@ -516,6 +595,78 @@ def run_two_layer_analytical_benchmark(force: bool = False) -> dict:
         va="bottom",
     )
     save_figure(fig, "00_two_layer_analytical_validation")
+
+    fig = plt.figure(figsize=(8.2, 3.45), constrained_layout=True)
+    ax_model = fig.add_subplot(1, 2, 1, projection="3d")
+    ax_pressure = fig.add_subplot(1, 2, 2, projection="3d")
+    ax_model.bar3d(
+        [0.0, interface], [0.0, 0.0], [0.0, 0.0],
+        [interface, length - interface], [width, width], [height, height],
+        color=["#4C78A8", "#F58518"], alpha=0.62, shade=True,
+        edgecolor="#333333", linewidth=0.35,
+    )
+    yy, zz = np.meshgrid(np.linspace(0.0, width, 2), np.linspace(0.0, height, 2))
+    ax_model.plot_surface(
+        np.full_like(yy, interface), yy, zz,
+        color="#F2F2F2", alpha=0.45, edgecolor="#333333", linewidth=0.4,
+    )
+    ax_model.text(2.5, 1.0, height + 0.12, r"Layer 1  $k=10^{-12}$ m$^2$", ha="center", fontsize=7)
+    ax_model.text(7.5, 1.0, height + 0.12, r"Layer 2  $k=10^{-13}$ m$^2$", ha="center", fontsize=7)
+    ax_model.set_title("(a) Three-dimensional two-layer model")
+
+    pressure_kpa = numerical_pressure / 1.0e3
+    pressure_norm = mpl.colors.Normalize(vmin=float(pressure_kpa.min()), vmax=float(pressure_kpa.max()))
+    pressure_cmap = mpl.colormaps["viridis"]
+    top_x, top_y = np.meshgrid(unique_x, np.array([0.0, width]))
+    top_pressure = np.tile(pressure_kpa, (2, 1))
+    ax_pressure.plot_surface(
+        top_x,
+        top_y,
+        np.full_like(top_x, height),
+        facecolors=pressure_cmap(pressure_norm(top_pressure)),
+        shade=False,
+        edgecolor="#444444",
+        linewidth=0.12,
+        antialiased=True,
+    )
+    side_x, side_z = np.meshgrid(unique_x, np.array([0.0, height]))
+    side_pressure = np.tile(pressure_kpa, (2, 1))
+    ax_pressure.plot_surface(
+        side_x,
+        np.zeros_like(side_x),
+        side_z,
+        facecolors=pressure_cmap(pressure_norm(side_pressure)),
+        shade=False,
+        edgecolor="#444444",
+        linewidth=0.12,
+        antialiased=True,
+    )
+    ax_pressure.plot_surface(
+        np.full_like(yy, interface), yy, zz,
+        color="none", edgecolor="#222222", linewidth=0.5, alpha=0.25,
+    )
+    ax_pressure.set_title("(b) OGS steady-state pressure")
+    colorbar = fig.colorbar(
+        mpl.cm.ScalarMappable(norm=pressure_norm, cmap=pressure_cmap),
+        ax=ax_pressure,
+        shrink=0.68,
+        pad=0.10,
+    )
+    colorbar.set_label("Pressure (kPa)")
+    for axis in (ax_model, ax_pressure):
+        axis.set_xlabel("x (m)", labelpad=3)
+        axis.set_ylabel("y (m)", labelpad=3)
+        axis.set_zlabel("z (m)", labelpad=2)
+        axis.set_xticks([0.0, interface, length])
+        axis.set_yticks([0.0, width])
+        axis.set_zticks([0.0, height])
+        axis.tick_params(labelsize=7, pad=0)
+        axis.set_box_aspect((length, width, 2.0 * height))
+        axis.view_init(elev=22, azim=-58)
+        axis.grid(False)
+    ax_pressure.set_ylabel("")
+    ax_pressure.set_zlabel("")
+    save_figure(fig, "00a_two_layer_3d_model_pressure")
     return {"summary": summary, "profile": profile}
 
 

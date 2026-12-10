@@ -51,9 +51,9 @@ also requires the same geological and monitoring setup.
   126-component response. The archived sklearn scalers originate from version
   1.9.0; the local 1.8.0 environment issued a version warning. Retraining is
   available to regenerate checkpoints for another library environment.
-- Full model-selection and inverse-optimization campaigns were not rerun.
-  GitHub Actions configuration is supplied; its hosted execution will occur
-  after uploading the repository.
+- The full database, model-selection and inverse-optimization campaign was
+  rerun on 9 December 2026; see PAPER_REPRODUCTION.md for measured results.
+  GitHub Actions covers the lightweight archived-response audit.
 
 ## Environments
 
@@ -70,7 +70,6 @@ for the environment validated during packaging.
 
 ## Excluded steps
 
-The full mesh-convergence study cannot be rerun from this package: only the
-selected r2 mesh is distributed. Its selection summary is retained as provenance.
+The r1, r2 and r3 meshes are distributed for the mesh-convergence study.
 Rebuilding the geological model from raw borehole observations is intentionally
 excluded. New simulations and retraining begin with the selected, fixed mesh.

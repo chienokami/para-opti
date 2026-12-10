@@ -101,8 +101,9 @@ No borehole workbook or raw borehole table is included.
 - `checksums.json`: immutable release file inventory.
 - `.github/workflows/reproduce.yml`: lightweight audit on GitHub Actions.
 
-The quick audit and one physical reference solve have been run locally. A complete
-fresh retraining/optimization campaign has not been repeated for this release.
+The main database, training and inversion campaign has been rerun locally.
+See `PAPER_REPRODUCTION.md` for the per-figure mapping, auxiliary verification
+commands and the explicit exception for the private borehole figure.
 See the reproducibility notes for hardware-dependent runtime measurements.
 
 ## License and citation
